@@ -89,7 +89,21 @@ uvicorn ai_delivery_os.api.main:app --reload --port 8000
 
 API docs available at: http://localhost:8000/docs
 
-### Run Streamlit Frontend
+### Run React Frontend (recommended)
+
+```bash
+# Terminal 1: Start backend
+uvicorn ai_delivery_os.api.main:app --port 8000
+
+# Terminal 2: Start frontend
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 — the Vite dev server proxies API calls to the backend.
+
+### Run Streamlit Frontend (alternative)
 
 ```bash
 streamlit run ai_delivery_os/frontend/app.py
@@ -100,6 +114,7 @@ streamlit run ai_delivery_os/frontend/app.py
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/health` | GET | Health check |
+| `/api/config` | GET | Active LLM provider info |
 | `/api/pipeline/run` | POST | Run full pipeline |
 | `/api/pipeline/steps` | POST | Run pipeline with step-by-step output |
 | `/api/understand` | POST | Only analyze demand |
@@ -120,7 +135,8 @@ streamlit run ai_delivery_os/frontend/app.py
 - **Backend**: Python + FastAPI
 - **AI**: Groq API (Llama 3.1 70B) or OpenAI API, with rule-based fallback
 - **Vector Store**: ChromaDB (with keyword fallback)
-- **Frontend**: Streamlit
+- **Frontend**: React + Vite (dark theme, step-by-step visualization)
+- **Alt Frontend**: Streamlit
 - **Models**: Pydantic v2
 
 ## Project Structure
@@ -143,6 +159,15 @@ ai_delivery_os/
 │   └── main.py               # FastAPI endpoints
 ├── frontend/
 │   └── app.py                # Streamlit UI
+frontend/                         # React UI (Vite)
+├── src/
+│   ├── App.jsx               # Main app
+│   ├── components/           # UI components
+│   │   ├── Header.jsx
+│   │   ├── DemandInput.jsx
+│   │   ├── PipelineResults.jsx
+│   │   └── steps/            # Step visualizations
+│   └── index.css             # Global styles (dark theme)
 ├── models/
 │   └── schemas.py            # Pydantic data models
 └── db/
