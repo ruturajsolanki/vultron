@@ -50,8 +50,23 @@ pip install -r requirements.txt
 
 ```bash
 cp .env.example .env
-# Edit .env with your OpenAI API key (optional)
 ```
+
+Set your LLM provider (pick one):
+
+```bash
+# Option 1: Groq (recommended - fast, free tier available at console.groq.com)
+GROQ_API_KEY=gsk_your_key_here
+GROQ_MODEL=llama-3.1-70b-versatile
+
+# Option 2: OpenAI
+OPENAI_API_KEY=sk-your_key_here
+OPENAI_MODEL=gpt-4o-mini
+
+# Option 3: No key (uses intelligent rule-based fallbacks)
+```
+
+Priority: Groq > OpenAI > Rule-based fallback
 
 ### Run Demo (CLI)
 
@@ -103,7 +118,7 @@ streamlit run ai_delivery_os/frontend/app.py
 ## Tech Stack
 
 - **Backend**: Python + FastAPI
-- **AI**: OpenAI API (with rule-based fallback)
+- **AI**: Groq API (Llama 3.1 70B) or OpenAI API, with rule-based fallback
 - **Vector Store**: ChromaDB (with keyword fallback)
 - **Frontend**: Streamlit
 - **Models**: Pydantic v2

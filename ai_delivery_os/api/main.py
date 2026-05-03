@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from ai_delivery_os.engines.pipeline import DeliveryPipeline
 from ai_delivery_os.engines.vector_store import VectorStoreEngine
+from ai_delivery_os.config import LLM_PROVIDER, get_model_name
 
 app = FastAPI(
     title="AI Demand-to-Delivery OS",
@@ -36,6 +37,16 @@ class SimilarityRequest(BaseModel):
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "system": "AI Demand-to-Delivery OS"}
+
+
+@app.get("/api/config")
+def get_config():
+    """Return current LLM provider configuration."""
+    return {
+        "llm_provider": LLM_PROVIDER,
+        "model": get_model_name() if LLM_PROVIDER != "mock" else "rule-based (no API key)",
+        "ai_enabled": LLM_PROVIDER != "mock",
+    }
 
 
 @app.post("/api/pipeline/run")

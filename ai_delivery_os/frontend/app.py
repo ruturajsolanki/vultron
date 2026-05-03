@@ -8,6 +8,7 @@ import json
 import time
 
 from ai_delivery_os.engines.pipeline import DeliveryPipeline
+from ai_delivery_os.config import LLM_PROVIDER, get_model_name
 
 st.set_page_config(
     page_title="AI Demand-to-Delivery OS",
@@ -17,6 +18,9 @@ st.set_page_config(
 
 st.title("AI Demand-to-Delivery Operating System")
 st.markdown("*Intelligent demand analysis, decision-making, and delivery orchestration*")
+
+provider_label = {"groq": "Groq", "openai": "OpenAI", "mock": "Rule-based (no API key)"}
+st.caption(f"LLM Provider: **{provider_label.get(LLM_PROVIDER, LLM_PROVIDER)}** | Model: **{get_model_name() if LLM_PROVIDER != 'mock' else 'N/A'}**")
 
 pipeline = DeliveryPipeline()
 

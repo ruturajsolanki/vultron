@@ -9,7 +9,7 @@ from ai_delivery_os.models.schemas import (
     Complexity,
     Urgency,
 )
-from ai_delivery_os.config import USE_MOCK_LLM, OPENAI_API_KEY, OPENAI_MODEL
+from ai_delivery_os.config import USE_MOCK_LLM, get_llm_client, get_model_name
 
 
 UNDERSTANDING_PROMPT = """You are an AI system analyst. Given a raw demand/requirement text, extract structured information.
@@ -37,8 +37,7 @@ class AIUnderstandingEngine:
 
     def _get_client(self):
         if self._client is None and not USE_MOCK_LLM:
-            from openai import OpenAI
-            self._client = OpenAI(api_key=OPENAI_API_KEY)
+            self._client = get_llm_client()
         return self._client
 
     def analyze(self, demand_text: str) -> DemandUnderstanding:
@@ -48,10 +47,11 @@ class AIUnderstandingEngine:
         return self._llm_analyze(demand_text)
 
     def _llm_analyze(self, demand_text: str) -> DemandUnderstanding:
-        """Use OpenAI to analyze demand."""
+        """Use LLM (Groq or OpenAI) to analyze demand."""
         client = self._get_client()
+        model = get_model_name()
         response = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=model,
             messages=[
                 {"role": "system", "content": "You are a precise AI system analyst. Return only valid JSON."},
                 {"role": "user", "content": UNDERSTANDING_PROMPT.format(demand_text=demand_text)},

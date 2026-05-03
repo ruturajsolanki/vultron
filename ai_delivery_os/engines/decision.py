@@ -11,7 +11,7 @@ from ai_delivery_os.models.schemas import (
     Urgency,
     ProblemType,
 )
-from ai_delivery_os.config import USE_MOCK_LLM, OPENAI_API_KEY, OPENAI_MODEL
+from ai_delivery_os.config import USE_MOCK_LLM, get_llm_client, get_model_name
 
 
 DECISION_PROMPT = """You are a senior delivery architect making execution decisions.
@@ -56,8 +56,7 @@ class DecisionEngine:
 
     def _get_client(self):
         if self._client is None and not USE_MOCK_LLM:
-            from openai import OpenAI
-            self._client = OpenAI(api_key=OPENAI_API_KEY)
+            self._client = get_llm_client()
         return self._client
 
     def decide(
@@ -71,10 +70,11 @@ class DecisionEngine:
     def _llm_decide(
         self, understanding: DemandUnderstanding, reuse_score: float
     ) -> ExecutionDecision:
-        """Use LLM for nuanced decision-making."""
+        """Use LLM (Groq or OpenAI) for nuanced decision-making."""
         client = self._get_client()
+        model = get_model_name()
         response = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=model,
             messages=[
                 {"role": "system", "content": "You are a senior delivery architect. Return only valid JSON."},
                 {"role": "user", "content": DECISION_PROMPT.format(

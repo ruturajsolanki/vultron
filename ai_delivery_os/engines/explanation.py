@@ -7,7 +7,7 @@ from ai_delivery_os.models.schemas import (
     RebalancingEvent,
     ExecutionMode,
 )
-from ai_delivery_os.config import USE_MOCK_LLM, OPENAI_API_KEY, OPENAI_MODEL
+from ai_delivery_os.config import USE_MOCK_LLM, get_llm_client, get_model_name
 
 
 EXPLANATION_PROMPT = """You are explaining AI system decisions to a non-technical stakeholder.
@@ -39,8 +39,7 @@ class ExplanationEngine:
 
     def _get_client(self):
         if self._client is None and not USE_MOCK_LLM:
-            from openai import OpenAI
-            self._client = OpenAI(api_key=OPENAI_API_KEY)
+            self._client = get_llm_client()
         return self._client
 
     def generate_final_explanation(
@@ -69,8 +68,9 @@ class ExplanationEngine:
         rebalancing: RebalancingEvent | None,
     ) -> str:
         client = self._get_client()
+        model = get_model_name()
         response = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=model,
             messages=[
                 {"role": "system", "content": "You explain AI system decisions clearly and concisely."},
                 {"role": "user", "content": EXPLANATION_PROMPT.format(
